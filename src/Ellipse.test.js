@@ -44,8 +44,19 @@ const EllipseMock = {
   create: ({ cx = 0, cy = 0 } = {}) => {
     var domNode = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
 
-    domNode.cx = { baseVal: { value: cx } };
-    domNode.cy = { baseVal: { value: cy } };
+    domNode.setAttribute('cx', `${cx}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'cx', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('cx')) } }),
+    });
+
+    domNode.setAttribute('cy', `${cy}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'cy', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('cy')) } }),
+    });
 
     return domNode;
   }

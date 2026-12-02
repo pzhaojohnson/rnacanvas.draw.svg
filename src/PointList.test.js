@@ -1,32 +1,37 @@
 import { PointList } from './PointList';
 
 describe('`class PointList`', () => {
-  test('`shift()`', () => {
-    var target = PointListMock.create([[1, 2], [2.5, -3], [0, 0]]);
+  test('`static matching()`', () => {
+    var list = PointList.matching(SVGPointListMock.create([[1, 2], [2.5, -3]]));
 
-    new PointList(target).shift(10, 20);
+    expect(list.toString()).toBe('1,2 2.5,-3');
 
-    expect(target.items.map(p => [p.x, p.y])).toStrictEqual([[11, 22], [12.5, 17], [10, 20]]);
+    expect(PointList.matching(SVGPointListMock.create([])).toString()).toBe('');
+  });
 
-    new PointList(target).shift(-20, -0.5);
+  test('`shifted()`', () => {
+    var list = new PointList([{ x: 1, y: 2 }, { x: 2.5, y: -3 }, { x: 0, y: 0 }]);
 
-    expect(target.items.map(p => [p.x, p.y])).toStrictEqual([[-9, 21.5], [-7.5, 16.5], [-10, 19.5]]);
+    expect(list.shifted(10, 20).toString()).toBe('11,22 12.5,17 10,20');
+
+    // does not modify the original list
+    expect(list.toString()).toBe('1,2 2.5,-3 0,0');
 
     // zero vector
-    new PointList(target).shift(0, 0);
-
-    expect(target.items.map(p => [p.x, p.y])).toStrictEqual([[-9, 21.5], [-7.5, 16.5], [-10, 19.5]]);
+    expect(list.shifted(0, 0).toString()).toBe('1,2 2.5,-3 0,0');
 
     // empty list
-    var target = PointListMock.create([]);
+    expect(new PointList([]).shifted(5, 5).toString()).toBe('');
+  });
 
-    expect(() => new PointList(target).shift(5, 5)).not.toThrow();
-
-    expect(target.items).toStrictEqual([]);
+  test('`toString()`', () => {
+    expect(new PointList([]).toString()).toBe('');
+    expect(new PointList([{ x: 1, y: -2 }]).toString()).toBe('1,-2');
+    expect(new PointList([{ x: 0, y: 0.5 }, { x: 3, y: 4 }]).toString()).toBe('0,0.5 3,4');
   });
 });
 
-const PointListMock = {
+const SVGPointListMock = {
   create: (points) => {
     var items = points.map(([x, y]) => ({ x, y }));
 

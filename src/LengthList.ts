@@ -1,22 +1,40 @@
 export class LengthList {
-  readonly #target: SVGLengthList;
+  /**
+   * Returns a length list matching the specified `SVGLengthList` instance.
+   */
+  static matching(target: SVGLengthList): LengthList {
+    let lengths: number[] = [];
 
-  constructor(target: SVGLengthList) {
-    this.#target = target;
+    for (let i = 0; i < target.numberOfItems; i++) {
+      lengths.push(target.getItem(i).value);
+    }
+
+    return new LengthList(lengths);
+  }
+
+  readonly #lengths: number[];
+
+  constructor(lengths: number[]) {
+    this.#lengths = [...lengths];
   }
 
   isEmpty(): boolean {
-    return this.#target.numberOfItems == 0;
+    return this.#lengths.length == 0;
   }
 
   /**
-   * Adds the specified offset to every length in the list.
+   * Returns a new length list with the specified offset added to every length.
+   *
+   * Does not modify this length list.
    */
-  shift(offset: number): void {
-    for (let i = 0; i < this.#target.numberOfItems; i++) {
-      let length = this.#target.getItem(i);
+  shifted(offset: number): LengthList {
+    return new LengthList(this.#lengths.map(length => length + offset));
+  }
 
-      length.value += offset;
-    }
+  /**
+   * Returns the string that would be the value of an SVG attribute representing this length list.
+   */
+  toString(): string {
+    return this.#lengths.join(' ');
   }
 }

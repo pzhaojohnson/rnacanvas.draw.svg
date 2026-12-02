@@ -9,6 +9,6 @@ export class Polygon {
    * Modifies the `points` attribute (rather than the `transform` attribute, for instance).
    */
   shift(dx: number, dy: number): void {
-    (new PointList(this.domNode.points)).shift(dx, dy);
+    this.domNode.setAttribute('points', PointList.matching(this.domNode.points).shifted(dx, dy).toString());
   }
 }

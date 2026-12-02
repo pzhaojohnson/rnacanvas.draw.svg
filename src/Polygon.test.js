@@ -33,15 +33,26 @@ const PolygonMock = {
   create: (points = []) => {
     var domNode = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
 
-    var items = points.map(([x, y]) => ({ x, y }));
+    domNode.setAttribute('points', points.map(([x, y]) => `${x},${y}`).join(' '));
 
-    domNode.points = {
-      items,
+    // reflects the `points` attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'points', {
+      get: () => {
+        var items = domNode.getAttribute('points').split(' ').filter(s => s).map(s => {
+          var [x, y] = s.split(',').map(Number);
 
-      get numberOfItems() { return items.length; },
+          return { x, y };
+        });
 
-      getItem: (i) => items[i],
-    };
+        return {
+          items,
+
+          get numberOfItems() { return items.length; },
+
+          getItem: (i) => items[i],
+        };
+      },
+    });
 
     return domNode;
   },

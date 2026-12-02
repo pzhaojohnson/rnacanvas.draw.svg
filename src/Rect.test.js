@@ -44,8 +44,19 @@ const RectMock = {
   create: ({ x = 0, y = 0 } = {}) => {
     var domNode = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
 
-    domNode.x = { baseVal: { value: x } };
-    domNode.y = { baseVal: { value: y } };
+    domNode.setAttribute('x', `${x}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'x', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('x')) } }),
+    });
+
+    domNode.setAttribute('y', `${y}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'y', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('y')) } }),
+    });
 
     return domNode;
   }

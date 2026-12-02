@@ -46,7 +46,7 @@ describe('`class Text`', () => {
     new Text(domNode).shift(1, 2);
 
     expect(LengthListMock.values(domNode.x)).toStrictEqual([9]);
-    expect(domNode.hasAttribute('x')).toBe(false);
+    expect(domNode.getAttribute('x')).toBe('9');
     expect(domNode.getAttribute('y')).toBe('2');
 
     // tspan descendants (only non-empty lists are shifted)
@@ -73,8 +73,8 @@ const TextMock = {
   create: ({ x = [], y = [] } = {}) => {
     var domNode = document.createElementNS('http://www.w3.org/2000/svg', 'text');
 
-    domNode.x = LengthListMock.create(x);
-    domNode.y = LengthListMock.create(y);
+    LengthListMock.define(domNode, 'x', x);
+    LengthListMock.define(domNode, 'y', y);
 
     return domNode;
   },
@@ -84,24 +84,32 @@ const TSpanMock = {
   create: ({ x = [], y = [] } = {}) => {
     var domNode = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
 
-    domNode.x = LengthListMock.create(x);
-    domNode.y = LengthListMock.create(y);
+    LengthListMock.define(domNode, 'x', x);
+    LengthListMock.define(domNode, 'y', y);
 
     return domNode;
   },
 };
 
 const LengthListMock = {
-  create: values => {
-    var items = values.map(value => ({ value }));
+  // defines a property (e.g., `x`) that reflects the corresponding attribute (as is the case for real SVG elements)
+  define: (domNode, name, values) => {
+    if (values.length > 0) { domNode.setAttribute(name, values.join(' ')); }
 
-    return {
-      baseVal: {
-        numberOfItems: items.length,
-        getItem: i => items[i],
+    Object.defineProperty(domNode, name, {
+      get: () => {
+        var items = (domNode.getAttribute(name) ?? '').split(' ').filter(s => s).map(s => ({ value: Number(s) }));
+
+        return {
+          baseVal: {
+            numberOfItems: items.length,
+            getItem: i => items[i],
+          },
+          items,
+        };
       },
-      items,
-    };
+      configurable: true,
+    });
   },
 
   values: lengthList => lengthList.items.map(item => item.value),

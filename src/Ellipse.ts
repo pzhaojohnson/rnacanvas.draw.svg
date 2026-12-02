@@ -7,7 +7,7 @@ export class Ellipse {
    * Modifies the `cx` and `cy` attributes (rather than the `transform` attribute, for instance).
    */
   shift(dx: number, dy: number): void {
-    this.domNode.cx.baseVal.value += dx;
-    this.domNode.cy.baseVal.value += dy;
+    this.domNode.setAttribute('cx', `${this.domNode.cx.baseVal.value + dx}`);
+    this.domNode.setAttribute('cy', `${this.domNode.cy.baseVal.value + dy}`);
   }
 }

@@ -1,34 +1,46 @@
 import { LengthList } from './LengthList';
 
 describe('`class LengthList`', () => {
-  test('`isEmpty()`', () => {
-    expect(new LengthList(LengthListMock.create([])).isEmpty()).toBe(true);
+  test('`static matching()`', () => {
+    var list = LengthList.matching(SVGLengthListMock.create([1, 2.5, -3]));
 
-    expect(new LengthList(LengthListMock.create([0])).isEmpty()).toBe(false);
-    expect(new LengthList(LengthListMock.create([1, 2, 3])).isEmpty()).toBe(false);
+    expect(list.toString()).toBe('1 2.5 -3');
+
+    expect(LengthList.matching(SVGLengthListMock.create([])).isEmpty()).toBe(true);
   });
 
-  test('`shift()`', () => {
-    var target = LengthListMock.create([1, 2.5, -3]);
+  test('`isEmpty()`', () => {
+    expect(new LengthList([]).isEmpty()).toBe(true);
 
-    new LengthList(target).shift(10);
+    expect(new LengthList([0]).isEmpty()).toBe(false);
+    expect(new LengthList([1, 2, 3]).isEmpty()).toBe(false);
+  });
 
-    expect(target.items.map(item => item.value)).toStrictEqual([11, 12.5, 7]);
+  test('`shifted()`', () => {
+    var list = new LengthList([1, 2.5, -3]);
 
-    new LengthList(target).shift(-20);
+    expect(list.shifted(10).toString()).toBe('11 12.5 7');
 
-    expect(target.items.map(item => item.value)).toStrictEqual([-9, -7.5, -13]);
+    // does not modify the original list
+    expect(list.toString()).toBe('1 2.5 -3');
+
+    expect(list.shifted(-20).toString()).toBe('-19 -17.5 -23');
+
+    // zero offset
+    expect(list.shifted(0).toString()).toBe('1 2.5 -3');
 
     // empty list
-    var target = LengthListMock.create([]);
+    expect(new LengthList([]).shifted(5).toString()).toBe('');
+  });
 
-    expect(() => new LengthList(target).shift(5)).not.toThrow();
-
-    expect(target.items).toStrictEqual([]);
+  test('`toString()`', () => {
+    expect(new LengthList([]).toString()).toBe('');
+    expect(new LengthList([5]).toString()).toBe('5');
+    expect(new LengthList([1, -2.5, 0]).toString()).toBe('1 -2.5 0');
   });
 });
 
-const LengthListMock = {
+const SVGLengthListMock = {
   create: values => {
     var items = values.map(value => ({ value }));
 

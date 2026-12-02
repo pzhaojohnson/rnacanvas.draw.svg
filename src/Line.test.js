@@ -44,10 +44,33 @@ const LineMock = {
   create: ({ x1 = 0, y1 = 0, x2 = 0, y2 = 0 } = {}) => {
     var domNode = document.createElementNS('http://www.w3.org/2000/svg', 'line');
 
-    domNode.x1 = { baseVal: { value: x1 } };
-    domNode.y1 = { baseVal: { value: y1 } };
-    domNode.x2 = { baseVal: { value: x2 } };
-    domNode.y2 = { baseVal: { value: y2 } };
+    domNode.setAttribute('x1', `${x1}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'x1', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('x1')) } }),
+    });
+
+    domNode.setAttribute('y1', `${y1}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'y1', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('y1')) } }),
+    });
+
+    domNode.setAttribute('x2', `${x2}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'x2', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('x2')) } }),
+    });
+
+    domNode.setAttribute('y2', `${y2}`);
+
+    // reflects the attribute (as is the case for real SVG elements)
+    Object.defineProperty(domNode, 'y2', {
+      get: () => ({ baseVal: { value: parseFloat(domNode.getAttribute('y2')) } }),
+    });
 
     return domNode;
   }

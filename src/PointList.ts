@@ -1,19 +1,38 @@
 export class PointList {
-  readonly #target: SVGPointList;
+  /**
+   * Returns a point list matching the specified `SVGPointList` instance.
+   */
+  static matching(target: SVGPointList): PointList {
+    let points: { x: number, y: number }[] = [];
 
-  constructor(target: SVGPointList) {
-    this.#target = target;
+    for (let i = 0; i < target.numberOfItems; i++) {
+      let point = target.getItem(i);
+
+      points.push({ x: point.x, y: point.y });
+    }
+
+    return new PointList(points);
+  }
+
+  readonly #points: { x: number, y: number }[];
+
+  constructor(points: { x: number, y: number }[]) {
+    this.#points = points.map(({ x, y }) => ({ x, y }));
   }
 
   /**
-   * Shifts every point in the list by the specified vector.
+   * Returns a new point list shifted by the specified vector.
+   *
+   * Does not modify this point list.
    */
-  shift(dx: number, dy: number): void {
-    for (let i = 0; i < this.#target.numberOfItems; i++) {
-      let point = this.#target.getItem(i);
+  shifted(dx: number, dy: number): PointList {
+    return new PointList(this.#points.map(({ x, y }) => ({ x: x + dx, y: y + dy })));
+  }
 
-      point.x += dx;
-      point.y += dy;
-    }
+  /**
+   * Returns the string that would be the value of an SVG `points` attribute representing this point list.
+   */
+  toString(): string {
+    return this.#points.map(({ x, y }) => `${x},${y}`).join(' ');
   }
 }
