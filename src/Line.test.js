@@ -15,6 +15,31 @@ describe('`class Line`', () => {
     expect(domNode).toBeTruthy();
   });
 
+  test('`closestPoint()`', () => {
+    var line = new Line(LineMock.create({ x1: 0, y1: 0, x2: 10, y2: 0 }));
+
+    // projects onto the interior of the line
+    expect(line.closestPoint({ x: 5, y: 5 })).toStrictEqual({ x: 5, y: 0, length: 5 });
+
+    // clamps to the endpoints
+    expect(line.closestPoint({ x: -3, y: 4 })).toStrictEqual({ x: 0, y: 0, length: 0 });
+    expect(line.closestPoint({ x: 20, y: -4 })).toStrictEqual({ x: 10, y: 0, length: 10 });
+
+    // diagonal line
+    var line = new Line(LineMock.create({ x1: 0, y1: 0, x2: 3, y2: 4 }));
+
+    var p = line.closestPoint({ x: 4, y: 3 });
+
+    expect(p.x).toBeCloseTo(2.88, 10);
+    expect(p.y).toBeCloseTo(3.84, 10);
+    expect(p.length).toBeCloseTo(4.8, 10);
+
+    // zero-length line
+    var line = new Line(LineMock.create({ x1: 2, y1: 3, x2: 2, y2: 3 }));
+
+    expect(line.closestPoint({ x: 10, y: 10 })).toStrictEqual({ x: 2, y: 3, length: 0 });
+  });
+
   test('`shift()`', () => {
     var domNode = LineMock.create({ x1: 1, y1: 2, x2: 3.5, y2: -4 });
 

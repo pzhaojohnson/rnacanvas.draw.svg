@@ -159,6 +159,28 @@ var line = new Line(domNode);
 line.domNode === domNode; // true
 ```
 
+### `closestPoint()`
+
+Calculates and returns the closest point along the line to a given point
+(as well as returns the length along the line that the closest point is at).
+
+```javascript
+line.domNode.setAttribute('x1', '0');
+line.domNode.setAttribute('y1', '0');
+line.domNode.setAttribute('x2', '10');
+line.domNode.setAttribute('y2', '0');
+
+var p = line.closestPoint({ x: 5, y: 5 });
+
+p; // { x: 5, y: 0, length: 5 }
+```
+
+The closest point is always on the line itself (i.e., between its endpoints).
+
+```javascript
+line.closestPoint({ x: 20, y: 5 }); // { x: 10, y: 0, length: 10 }
+```
+
 ### `shift()`
 
 Shifts the line by the specified vector.
